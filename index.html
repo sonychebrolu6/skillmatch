@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillMatch – Smart Volunteer Matching System</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Loading Spinner -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- 1. Splash Screen -->
+  <section id="page-splash" class="page active splash-screen">
+    <div class="splash-content zoom-in">
+      <div class="logo-icon">
+        <i class="fa-solid fa-hands-holding-circle"></i>
+      </div>
+      <h1>SkillMatch</h1>
+      <p>Smart Volunteer Matching System</p>
+    </div>
+  </section>
+
+  <!-- 2. Authentication Page -->
+  <section id="page-auth" class="page hidden">
+    <div class="auth-container fade-in-up">
+      <div class="auth-card">
+        <div class="auth-header">
+          <div class="logo-small"><i class="fa-solid fa-hands-holding-circle"></i> SkillMatch</div>
+          <h2 id="auth-title">Welcome Back</h2>
+          <p id="auth-subtitle">Login to your account to continue</p>
+        </div>
+
+        <div class="auth-toggle">
+          <button id="btn-toggle-login" class="active">Login</button>
+          <button id="btn-toggle-register">Register</button>
+        </div>
+
+        <form id="auth-form">
+          <div id="register-fields" class="hidden">
+            <div class="form-group">
+              <label for="auth-name">Full Name</label>
+              <input type="text" id="auth-name" placeholder="Enter your full name">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="auth-email">Email Address</label>
+            <input type="email" id="auth-email" placeholder="Enter your email" required>
+          </div>
+
+          <div class="form-group">
+            <label for="auth-password">Password</label>
+            <input type="password" id="auth-password" placeholder="Enter your password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit">Login</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Role Selection Page -->
+  <section id="page-roles" class="page hidden">
+    <div class="navbar">
+      <div class="logo-small"><i class="fa-solid fa-hands-holding-circle"></i> SkillMatch</div>
+      <button class="btn btn-text btn-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i>
+        Logout</button>
+    </div>
+    <div class="role-container fade-in-up">
+      <div class="text-center mb-4">
+        <h2>Choose Your Role</h2>
+        <p>How would you like to use SkillMatch?</p>
+      </div>
+
+      <div class="role-cards">
+        <!-- Organization Card -->
+        <div class="role-card" onclick="navigateTo('page-ngo')">
+          <div class="role-icon ngo-icon"><i class="fa-solid fa-building-ngo"></i></div>
+          <h3>Organization / NGO</h3>
+          <p>Post tasks and find skilled volunteers for your social causes.</p>
+          <button class="btn btn-outline btn-block mt-3">Continue as Organization</button>
+        </div>
+
+        <!-- Volunteer Card -->
+        <div class="role-card" onclick="navigateTo('page-volunteer')">
+          <div class="role-icon vol-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <h3>Volunteer</h3>
+          <p>Find meaningful tasks matching your skills and availability.</p>
+          <button class="btn btn-outline btn-block mt-3">Continue as Volunteer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4A. Organization Page (NGO Dashboard) -->
+  <section id="page-ngo" class="page hidden">
+    <div class="navbar">
+      <div class="logo-small"><i class="fa-solid fa-hands-holding-circle"></i> SkillMatch</div>
+      <div>
+        <button class="btn btn-text" onclick="navigateTo('page-roles')"><i class="fa-solid fa-arrow-left"></i>
+          Back</button>
+        <button class="btn btn-text btn-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i>
+          Logout</button>
+      </div>
+    </div>
+
+    <div class="dashboard-container fade-in-up">
+      <div class="dashboard-header">
+        <h2>NGO Dashboard</h2>
+        <p>Post new tasks to find volunteers</p>
+      </div>
+
+      <div class="split-layout">
+        <!-- Post Task Form -->
+        <div class="card form-card">
+          <h3>Post a New Task</h3>
+          <form id="form-ngo-task">
+            <div class="form-group">
+              <label for="ngo-name">Organization Name</label>
+              <input type="text" id="ngo-name" required placeholder="e.g. Green Earth Society">
+            </div>
+
+            <div class="form-group">
+              <label for="ngo-phone">Phone Number</label>
+              <input type="tel" id="ngo-phone" required placeholder="+91 XXXXXXXXXX">
+            </div>
+
+            <div class="form-group">
+              <label for="ngo-task-title">Task Title</label>
+              <input type="text" id="ngo-task-title" required placeholder="e.g. Weekend Tree Plantation">
+            </div>
+
+            <div class="form-group">
+              <label>Required Skills (Select multiple)</label>
+              <div class="skills-grid" id="ngo-skills-container"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group half">
+                <label for="ngo-location">Location (State)</label>
+                <select id="ngo-location" required>
+                  <option value="" disabled selected>Select State</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Delhi">Delhi</option>
+                </select>
+              </div>
+
+              <div class="form-group half">
+                <label for="ngo-availability">Availability Needed</label>
+                <select id="ngo-availability" required>
+                  <option value="" disabled selected>Select</option>
+                  <option value="Weekends">Weekends</option>
+                  <option value="Weekdays">Weekdays</option>
+                  <option value="Flexible">Flexible</option>
+                  <option value="Full-Time (Short term)">Full-Time (Short term)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Post Task</button>
+          </form>
+        </div>
+
+        <!-- Posted Tasks List -->
+        <div class="card list-card">
+          <h3>Your Posted Tasks</h3>
+          <div id="ngo-tasks-list" class="tasks-list">
+            <!-- NGO Tasks will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4B. Volunteer Page -->
+  <section id="page-volunteer" class="page hidden">
+    <div class="navbar">
+      <div class="logo-small"><i class="fa-solid fa-hands-holding-circle"></i> SkillMatch</div>
+      <div>
+        <button class="btn btn-text" onclick="navigateTo('page-roles')"><i class="fa-solid fa-arrow-left"></i>
+          Back</button>
+        <button class="btn btn-text btn-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i>
+          Logout</button>
+      </div>
+    </div>
+
+    <div class="dashboard-container max-w-md fade-in-up">
+      <div class="card form-card">
+        <div class="text-center mb-4">
+          <h2>Volunteer Profile</h2>
+          <p>Tell us about yourself to find the best matches.</p>
+        </div>
+
+        <form id="form-volunteer-profile">
+          <div class="form-group">
+            <label for="vol-name">Full Name</label>
+            <input type="text" id="vol-name" required placeholder="Enter your name">
+          </div>
+
+          <div class="form-group">
+            <label for="vol-phone">Phone Number</label>
+            <input type="tel" id="vol-phone" required placeholder="+91 XXXXXXXXXX">
+          </div>
+
+          <div class="form-group">
+            <label>Your Skills (Select multiple)</label>
+            <div class="skills-grid" id="vol-skills-container"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="vol-location">Your Location (State)</label>
+              <select id="vol-location" required>
+                <option value="" disabled selected>Select State</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Delhi">Delhi</option>
+              </select>
+            </div>
+
+            <div class="form-group half">
+              <label for="vol-availability">Your Availability</label>
+              <select id="vol-availability" required>
+                <option value="" disabled selected>Select</option>
+                <option value="Weekends">Weekends</option>
+                <option value="Weekdays">Weekdays</option>
+                <option value="Flexible">Flexible</option>
+                <option value="Full-Time (Short term)">Full-Time (Short term)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+            <i class="fa-solid fa-magnifying-glass"></i> Find Matches
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Matching Results Page -->
+  <section id="page-matches" class="page hidden">
+    <div class="navbar">
+      <div class="logo-small"><i class="fa-solid fa-hands-holding-circle"></i> SkillMatch</div>
+      <div>
+        <button class="btn btn-text" onclick="navigateTo('page-volunteer')"><i class="fa-solid fa-arrow-left"></i>
+          Update Profile</button>
+        <button class="btn btn-text btn-logout" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i>
+          Logout</button>
+      </div>
+    </div>
+
+    <div class="dashboard-container fade-in-up">
+      <div class="dashboard-header flex-between mb-4">
+        <div>
+          <h2>Top Matches for You</h2>
+          <p>Based on your skills, location, and availability.</p>
+        </div>
+
+        <!-- Filters toggle -->
+        <button class="btn btn-outline btn-sm"
+          onclick="document.getElementById('filters-panel').classList.toggle('hidden')">
+          <i class="fa-solid fa-filter"></i> Filters
+        </button>
+      </div>
+
+      <!-- Filters Panel -->
+      <div id="filters-panel" class="card filter-card hidden mb-4 fade-in">
+        <div class="form-row">
+          <div class="form-group third">
+            <label>Filter by Skill</label>
+            <select id="filter-skill" onchange="applyFilters()">
+              <option value="All">All Skills</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group third">
+            <label>Filter by Location</label>
+            <select id="filter-location" onchange="applyFilters()">
+              <option value="All">All Locations</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Delhi">Delhi</option>
+            </select>
+          </div>
+          <div class="form-group third">
+            <label>Filter by Availability</label>
+            <select id="filter-availability" onchange="applyFilters()">
+              <option value="All">All Availabilities</option>
+              <option value="Weekends">Weekends</option>
+              <option value="Weekdays">Weekdays</option>
+              <option value="Flexible">Flexible</option>
+              <option value="Full-Time (Short term)">Full-Time (Short term)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="matches-list" class="matches-grid">
+        <!-- Match Cards will be rendered here -->
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+  <script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxZ-HEKW5saH3K1RTF2QqWtM13xPcxAMs",
+      authDomain: "skillmatch-4e2cf.firebaseapp.com",
+      projectId: "skillmatch-4e2cf",
+      storageBucket: "skillmatch-4e2cf.firebasestorage.app",
+      messagingSenderId: "614404030097",
+      appId: "1:614404030097:web:dd7bdda768cb61dc544930",
+      measurementId: "G-K0PVDGBV5D"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+    // Expose to global window object for script.js to access
+    window.db = db;
+    window.collection = collection;
+    window.addDoc = addDoc;
+
+    console.log("Firebase Connected ✅");
+
+  </script>
+
+</body>
+
+</html>
